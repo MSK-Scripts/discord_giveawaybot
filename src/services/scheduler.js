@@ -3,6 +3,7 @@
 // ACTIVE giveaways that are due.
 import { prisma } from '../database/prisma.js';
 import { logger } from '../utils/logger.js';
+import { withNonce } from '../utils/nonce.js';
 import { endGiveaway, sendGuildLog, startScheduledGiveaway } from './giveawayService.js';
 import { getSettings } from './settingsService.js';
 import { t } from '../utils/i18n.js';
@@ -45,10 +46,10 @@ async function sendReminders(client) {
       if (!channel) continue;
       const ends = `<t:${Math.floor(new Date(gw.endAt).getTime() / 1000)}:R>`;
       const ping = settings.notifyRole ? `<@&${settings.notifyRole}> ` : '';
-      await channel.send({
+      await channel.send(withNonce({
         content: ping + t(gw.guildId, 'reminder.ending_soon', { title: gw.title, ends }),
         allowedMentions: { roles: settings.notifyRole ? [settings.notifyRole] : [] },
-      });
+      }));
       await sendGuildLog(client, settings, t(gw.guildId, 'log.reminder', { id: gw.id, title: gw.title }));
     } catch (err) {
       logger.warn(`Reminder(${gw.id}):`, err?.message ?? err);

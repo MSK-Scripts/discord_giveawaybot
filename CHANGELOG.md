@@ -10,6 +10,10 @@ All notable changes to the **MSK Giveaway Bot**. Format based on [Keep a Changel
   - The connection string moved from `schema.prisma` to the new `prisma.config.js`, which loads `.env` itself (Prisma 7 no longer does). `DATABASE_URL` keeps its format, `mysql://` works as before, and `prisma generate` still runs without it.
   - Update on an existing install: `npm ci`, then `npx prisma generate` as usual. The deploy workflow already does both.
 - **CI runs on Node 26**, the version the production server runs. `engines` still allows Node 24 and newer.
+- `undici` override raised to 6.29.2.
+
+### Fixed
+- **Messages no longer get posted twice.** If Discord took longer than 15 seconds to answer a message request, discord.js sent the request again and Discord created the message a second time. A giveaway and a reroll notice each showed up twice that way, 15 seconds apart. Every message the bot creates (giveaway post, reminder, result, reroll notice, winner DMs, log channel) now carries a nonce that Discord enforces, so a retry gets back the message that already exists. Interaction replies are not affected.
 
 ## [1.12.0]
 

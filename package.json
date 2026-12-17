@@ -33,7 +33,7 @@
     "prisma": "^7.10.1"
   },
   "overrides": {
-    "undici": "^6.29.0",
+    "undici": "^6.29.2",
     "deepmerge-ts": "^8.0.2"
   }
 }

@@ -2,6 +2,7 @@
 import { MessageFlags } from 'discord.js';
 import { prisma } from '../database/prisma.js';
 import { logger } from '../utils/logger.js';
+import { withNonce } from '../utils/nonce.js';
 import { getSettings } from './settingsService.js';
 import { buildGiveawayEmbed, buildEndedEmbed, buildCancelledEmbed, buildButtonRow, buildResultContent, buildRerollContent } from '../utils/embeds.js';
 import { checkEligibility, ticketWeight, resolveGiveawayEligibility } from '../utils/eligibility.js';
@@ -427,7 +428,7 @@ export async function dmWinners(client, giveaway, settings, winners, { resultUrl
 
     try {
       const user = await client.users.fetch(userId);
-      await user.send({ content, flags: MessageFlags.SuppressEmbeds });
+      await user.send(withNonce({ content, flags: MessageFlags.SuppressEmbeds }));
     } catch {
       // DMs deaktiviert / blockiert -> überspringen
     }
@@ -462,11 +463,11 @@ async function finalizeMessages(client, giveaway, settings, winners, { resultUrl
   try {
     let content = buildResultContent(giveaway, winners, entryCount);
     if (resultUrl) content += `\n${t(giveaway.guildId, 'result.link', { url: resultUrl })}`;
-    await channel.send({
+    await channel.send(withNonce({
       content,
       allowedMentions: { users: winners.map((w) => w.userId) },
       flags: MessageFlags.SuppressEmbeds,
-    });
+    }));
   } catch (err) {
     logger.warn(`finalizeMessages: konnte Ergebnis nicht senden:`, err?.message ?? err);
   }
@@ -560,7 +561,7 @@ export async function sendGuildLog(client, settings, content) {
   if (!settings?.logChannel) return;
   try {
     const ch = await client.channels.fetch(settings.logChannel);
-    await ch.send({ content, allowedMentions: { parse: [] } });
+    await ch.send(withNonce({ content, allowedMentions: { parse: [] } }));
   } catch (err) {
     logger.warn('sendGuildLog:', err?.message ?? err);
   }
@@ -619,12 +620,12 @@ export function giveawayRecord(settings, {
 /** Sends the giveaway message: embed, button and the optional notify ping. */
 export async function sendGiveawayMessage(channel, settings, giveaway) {
   const content = settings.notifyRole ? `<@&${settings.notifyRole}>` : undefined;
-  return channel.send({
+  return channel.send(withNonce({
     content,
     embeds: [buildGiveawayEmbed(giveaway, settings, { entryCount: 0 })],
     components: [buildButtonRow(giveaway, settings, { disabled: false })],
     allowedMentions: { roles: settings.notifyRole ? [settings.notifyRole] : [] },
-  });
+  }));
 }
 
 /**
@@ -994,7 +995,7 @@ export async function rerollAll(client, giveaway, settings, { actor } = {}) {
     const channel = await client.channels.fetch(giveaway.channelId);
     let content = buildRerollContent(giveaway, newWinners);
     if (resultUrl) content += `\n${t(giveaway.guildId, 'result.link', { url: resultUrl })}`;
-    await channel.send({ content, allowedMentions: { users: newWinnerIds }, flags: MessageFlags.SuppressEmbeds });
+    await channel.send(withNonce({ content, allowedMentions: { users: newWinnerIds }, flags: MessageFlags.SuppressEmbeds }));
   } catch (err) {
     logger.warn(`rerollAll(${giveaway.id}): Nachricht konnte nicht gepostet werden:`, err?.message ?? err);
   }
@@ -1031,12 +1032,12 @@ export async function rerollSingle(client, giveaway, settings, oldUserId, { acto
     // Im INDIVIDUAL-Modus gehört zur Meldung der Preis, um den es geht.
     const own = prizesForWinner(giveawayPrizes(giveaway), giveaway.prizeMode, replacement.prizeIndex);
     const key = normalizePrizeMode(giveaway.prizeMode) === 'INDIVIDUAL' && own.length ? 'reroll.replaced_prize' : 'reroll.replaced';
-    await channel.send({
+    await channel.send(withNonce({
       content: t(giveaway.guildId, key, {
         old: `<@${oldUserId}>`, new: `<@${newWinner}>`, title: giveaway.title, prize: inlinePrizes(own),
       }),
       allowedMentions: { users: [newWinner] },
-    });
+    }));
   } catch (err) {
     logger.warn(`rerollSingle(${giveaway.id}): Nachricht konnte nicht gepostet werden:`, err?.message ?? err);
   }
