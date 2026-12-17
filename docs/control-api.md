@@ -104,7 +104,7 @@ The numbers are computed from what is stored now. **Not included:** entries that
 
 ## POST /giveaway/preview
 
-Takes the body of `/giveaway/create` (same validation and error codes; `channelId` may be left out) plus an optional `lang` (one of `en de fr es hu pl pt`, else `400 invalid_lang`). Writes nothing and does not call Discord.
+Takes the body of `/giveaway/create` (same validation and error codes; `channelId` may be left out) plus an optional `lang` (one of `en de fr es hu pl pt ja`, else `400 invalid_lang`). Writes nothing and does not call Discord.
 
 ```
 200 {
