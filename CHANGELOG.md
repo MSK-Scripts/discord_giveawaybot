@@ -2,7 +2,7 @@
 
 All notable changes to the **MSK Giveaway Bot**. Format based on [Keep a Changelog](https://keepachangelog.com).
 
-## [Unreleased]
+## [1.13.0]
 
 ### Added
 - **Japanese.** `ja.json` carries all 231 keys, and `ja` is in `SUPPORTED_LANGS`, so it can be picked with `/gsettings set lang`. A native speaker has not reviewed the translation yet.
