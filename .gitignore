@@ -20,6 +20,7 @@ npm-debug.log*
 # Claude
 .claude
 CLAUDE.md
+AGENTS.md
 Konzept.md
 DEPLOYMENT.md
 ANNOUNCEMENT.md
